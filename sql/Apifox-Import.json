@@ -1,0 +1,361 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "签到系统 API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "paths": {
+    "/api/teachers": {
+      "post": {
+        "summary": "注册教师",
+        "description": "无需认证",
+        "tags": ["教师管理"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password", "name"],
+                "properties": {
+                  "username": {"type": "string", example: "admin"},
+                  "password": {"type": "string", example: "admin123"},
+                  "name": {"type": "string", example: "管理员"},
+                  "phone": {"type": "string", example: "13800138000"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "注册成功",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Teacher"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/teachers/login": {
+      "post": {
+        "summary": "教师登录",
+        "description": "无需认证，返回 JWT token",
+        "tags": ["认证"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": {"type": "string", example: "admin"},
+                  "password": {"type": "string", example: "admin123"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/LoginResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/students": {
+      "get": {
+        "summary": "获取所有学生",
+        "tags": ["学生管理"],
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {"$ref": "#/components/schemas/Student"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "添加学生",
+        "tags": ["学生管理"],
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/Student"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "添加成功",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Student"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/students/{id}": {
+      "get": {
+        "summary": "获取学生详情",
+        "tags": ["学生管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64"}}        ],
+        "responses": {
+          "200": {"description": "成功", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Student"}}}}
+        }
+      },
+      "put": {
+        "summary": "更新学生",
+        "tags": ["学生管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64"}}
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/Student"}
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "更新成功", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Student"}}}}
+        }
+      },
+      "delete": {
+        "summary": "删除学生",
+        "tags": ["学生管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64"}}
+        ],
+        "responses": {
+          "200": {"description": "删除成功"}
+        }
+      }
+    },
+    "/api/students/search": {
+      "get": {
+        "summary": "搜索学生",
+        "tags": ["学生管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "keyword", "in": "query", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {"description": "成功", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Student"}}}}}
+        }
+      }
+    },
+    "/api/students/class/{className}": {
+      "get": {
+        "summary": "按班级获取学生",
+        "tags": ["学生管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "className", "in": "path", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {"description": "成功", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Student"}}}}}
+        }
+      }
+    },
+    "/api/sign-records": {
+      "get": {
+        "summary": "获取所有签到记录",
+        "tags": ["签到管理"],
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {"description": "成功", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/SignRecord"}}}}}
+        }
+      },
+      "post": {
+        "summary": "学生签到",
+        "tags": ["签到管理"],
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["studentNo"],
+                "properties": {
+                  "studentNo": {"type": "string", example: "2024001"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "签到成功", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SignRecord"}}}}
+        }
+      }
+    },
+    "/api/sign-records/{id}": {
+      "put": {
+        "summary": "更新签到记录",
+        "tags": ["签到管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64"}}
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["status", "operatorId", "operatorName"],
+                "properties": {
+                  "status": {"type": "string", example: "已签到"},
+                  "remark": {"type": "string"},
+                  "operatorId": {"type": "integer", "format": "int64"},
+                  "operatorName": {"type": "string", example: "管理员"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "更新成功", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SignRecord"}}}}
+        }
+      }
+    },
+    "/api/sign-records/date/{date}": {
+      "get": {
+        "summary": "按日期获取签到记录",
+        "tags": ["签到管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "date", "in": "path", "required": true, "schema": {"type": "string", "format": "date"}, "example": "2026-04-16"}
+        ],
+        "responses": {
+          "200": {"description": "成功", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/SignRecord"}}}}}
+        }
+      }
+    },
+    "/api/sign-records/class/{className}": {
+      "get": {
+        "summary": "按班级获取签到记录",
+        "tags": ["签到管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "className", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "date", "in": "query", "required": true, "schema": {"type": "string", "format": "date"}, "example": "2026-04-16"}
+        ],
+        "responses": {
+          "200": {"description": "成功", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/SignRecord"}}}}}
+        }
+      }
+    },
+    "/api/sign-records/student/{studentId}": {
+      "get": {
+        "summary": "按学生ID获取签到记录",
+        "tags": ["签到管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "studentId", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64"}}
+        ],
+        "responses": {
+          "200": {"description": "成功", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/SignRecord"}}}}}
+        }
+      }
+    },
+    "/api/sign-records/search": {
+      "get": {
+        "summary": "搜索签到记录",
+        "tags": ["签到管理"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "keyword", "in": "query", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {"description": "成功", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/SignRecord"}}}}}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Teacher": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "username": {"type": "string"},
+          "password": {"type": "string"},
+          "name": {"type": "string"},
+          "phone": {"type": "string"},
+          "createTime": {"type": "string", "format": "date-time"},
+          "updateTime": {"type": "string", "format": "date-time"}
+        }
+      },
+      "Student": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "studentNo": {"type": "string"},
+          "name": {"type": "string"},
+          "className": {"type": "string"},
+          "phone": {"type": "string"},
+          "createTime": {"type": "string", "format": "date-time"},
+          "updateTime": {"type": "string", "format": "date-time"}
+        }
+      },
+      "SignRecord": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "studentId": {"type": "integer", "format": "int64"},
+          "studentNo": {"type": "string"},
+          "studentName": {"type": "string"},
+          "className": {"type": "string"},
+          "signTime": {"type": "string", "format": "date-time"},
+          "status": {"type": "string"},
+          "operatorId": {"type": "integer", "format": "int64"},
+          "operatorName": {"type": "string"},
+          "remark": {"type": "string"},
+          "createTime": {"type": "string", "format": "date-time"},
+          "updateTime": {"type": "string", "format": "date-time"}
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {"type": "string"},
+          "username": {"type": "string"},
+          "name": {"type": "string"},
+          "userId": {"type": "integer", "format": "int64"}
+        }
+      }
+    }
+  }
+}

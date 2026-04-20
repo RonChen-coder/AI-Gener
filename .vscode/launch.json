@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Debug Spring Boot",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "stopOnEntry": false,
+      "mainClass": "com.example.signin.SignInApplication",
+      "projectName": "signin",
+      "env": {
+        "JAVA_HOME": "/Users/chenyongen/jdk17/jdk-17.0.12+7/Contents/Home"
+      }
+    }
+  ]
+}
