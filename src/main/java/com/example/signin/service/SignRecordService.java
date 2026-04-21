@@ -5,14 +5,19 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.signin.entity.SignRecord;
 import com.example.signin.entity.Student;
 import com.example.signin.repository.SignRecordRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
 public class SignRecordService extends ServiceImpl<SignRecordRepository, SignRecord> {
+
+    private static final int MAX_SEARCH_KEYWORD_LENGTH = 100;
+    private static final ZoneId UTC_ZONE = ZoneId.of("UTC");
 
     private final StudentService studentService;
 
@@ -49,7 +54,11 @@ public class SignRecordService extends ServiceImpl<SignRecordRepository, SignRec
         record.setStatus("SIGNED_IN");
         record.setCreateTime(now);
         record.setUpdateTime(now);
-        this.save(record);
+        try {
+            this.save(record);
+        } catch (DataIntegrityViolationException e) {
+            throw new RuntimeException("Already signed in today");
+        }
         return record;
     }
 
@@ -96,6 +105,9 @@ public class SignRecordService extends ServiceImpl<SignRecordRepository, SignRec
     }
 
     public List<SignRecord> searchRecords(String keyword) {
+        if (keyword == null || keyword.length() > MAX_SEARCH_KEYWORD_LENGTH) {
+            throw new RuntimeException("Search keyword must be between 1 and " + MAX_SEARCH_KEYWORD_LENGTH + " characters");
+        }
         LambdaQueryWrapper<SignRecord> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(SignRecord::getStudentName, keyword)
                .or()

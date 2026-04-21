@@ -8,6 +8,6 @@ import org.springframework.stereotype.Component;
 @Component
 @ConfigurationProperties(prefix = "app.jwt")
 public class JwtConfig {
-    private String secret = "your-256-bit-secret-key-here-minimum-32-chars";
+    private String secret;
     private long expiration = 86400000; // 24 hours
 }

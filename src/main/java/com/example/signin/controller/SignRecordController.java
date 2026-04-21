@@ -2,6 +2,7 @@ package com.example.signin.controller;
 
 import com.example.signin.entity.SignRecord;
 import com.example.signin.service.SignRecordService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -35,12 +36,19 @@ public class SignRecordController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateRecord(@PathVariable Long id, @Valid @RequestBody Map<String, String> data) {
+    public ResponseEntity<?> updateRecord(
+            @PathVariable Long id,
+            @Valid @RequestBody Map<String, String> data,
+            HttpServletRequest request) {
         try {
             String status = data.get("status");
             String remark = data.get("remark");
-            Long operatorId = Long.parseLong(data.get("operatorId"));
-            String operatorName = data.get("operatorName");
+            // Extract operator info from JWT token, not from request body
+            Long operatorId = (Long) request.getAttribute("userId");
+            String operatorName = (String) request.getAttribute("username");
+            if (operatorId == null) {
+                return ResponseEntity.status(401).body(Map.of("message", "Unauthorized"));
+            }
             SignRecord record = signRecordService.updateSignRecord(id, status, remark, operatorId, operatorName);
             return ResponseEntity.ok(record);
         } catch (RuntimeException e) {
